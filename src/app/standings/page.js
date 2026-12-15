@@ -37,6 +37,11 @@ export default function StandingsPage() {
               <div className="card overflow-hidden divide-y divide-white/5">
                 {allTeams
                   .filter((entry) => DIVISIONS[divisionName].includes(entry.team.displayName))
+                  // best record first: more wins, then fewer losses, then point differential
+                  .sort((a, b) => {
+                    const s = (e, n) => Number(e.stats.find((x) => x.name === n)?.value ?? 0);
+                    return s(b, "wins") - s(a, "wins") || s(a, "losses") - s(b, "losses") || s(b, "pointDifferential") - s(a, "pointDifferential");
+                  })
                   .map((entry, index) => {
                     const wins = entry.stats.find((s) => s.name === "wins")?.displayValue;
                     const losses = entry.stats.find((s) => s.name === "losses")?.displayValue;
@@ -77,6 +82,11 @@ export default function StandingsPage() {
               <div className="card overflow-hidden divide-y divide-white/5">
                 {allTeams
                   .filter((entry) => DIVISIONS[divisionName].includes(entry.team.displayName))
+                  // best record first: more wins, then fewer losses, then point differential
+                  .sort((a, b) => {
+                    const s = (e, n) => Number(e.stats.find((x) => x.name === n)?.value ?? 0);
+                    return s(b, "wins") - s(a, "wins") || s(a, "losses") - s(b, "losses") || s(b, "pointDifferential") - s(a, "pointDifferential");
+                  })
                   .map((entry, index) => {
                     const wins = entry.stats.find((s) => s.name === "wins")?.displayValue;
                     const losses = entry.stats.find((s) => s.name === "losses")?.displayValue;
