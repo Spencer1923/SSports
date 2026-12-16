@@ -39,10 +39,19 @@ export default function Scoreboard() {
     // d = the latest data. 15s while any game is live, 60s while games are still upcoming
     // (to catch kickoffs), and no polling at all once every game is final
     refreshInterval: (d) => {
-      const states = (d?.events || []).map((g) => g.status.type.state);
-      if (states.includes("in")) return 15000;
-      if (states.includes("pre")) return 60000;
-      return 0;
+      const events = d?.events || [];
+
+      // a game is live: check every 30 seconds
+      if (events.some((g) => g.status.type.state === "in")) return 30000;
+
+      // games that haven't started
+      const upcoming = events.filter((g) => g.status.type.state === "pre");
+      if (upcoming.length === 0) return 0; // all finished: stop checking
+
+      // does one start within 10 minutes (or should have already)?
+      const soon = upcoming.some((g) => new Date(g.date) - Date.now() < 600000);
+
+      return soon ? 30000 : 600000; // 30 seconds if soon, otherwise 10 minutes
     },
     keepPreviousData: true, // keep showing the old week while the new one loads
   });
@@ -114,7 +123,6 @@ export default function Scoreboard() {
           const away = competitors.find((c) => c.homeAway === "away");
           const odds = game.competitions[0].odds?.[0]; // betting line from ESPN
           const situation = game.status.type.state === "in" ? game.competitions[0].situation : null; // live-only: down, distance, ball spot, possession
-         
 
           return (
             <Link key={game.id} href={`/games/${game.id}`} className="card card-hover group block p-3" {...prefetchProps(`/api/games/${game.id}`)}>

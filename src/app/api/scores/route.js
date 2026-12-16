@@ -1,8 +1,6 @@
 //gets scores every 15 seconds
 import { HEADERS, cachedJson } from "@/lib/espn";
 
-export const dynamic = "force-dynamic"; // never let the platform cache this route's output
-
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const week = searchParams.get("week");
@@ -14,12 +12,17 @@ export async function GET(request) {
     const res = await fetch(url, { headers: HEADERS, cache: "no-store" });
 
     if (!res.ok) {
-      // the CDN may share one copy for 10 seconds and never serve a stale one (third argument = 0)
-      return cachedJson(data, 10, 0);
+      // your old code used `data` here before it existed, which crashes
+      return Response.json({ error: `ESPN returned ${res.status}` }, { status: 502 });
     }
 
     const data = await res.json();
-    return Response.json(data);
+
+    // is any game being played right now?
+    const live = data.events?.some((e) => e.status.type.state === "in");
+
+    // visitors share one saved copy: 15s if live, 60s if not (0 = never serve an expired copy)
+    return cachedJson(data, live ? 15 : 60, 0);
   } catch (err) {
     // catch network/parse errors
     return Response.json({ error: err.message }, { status: 500 });

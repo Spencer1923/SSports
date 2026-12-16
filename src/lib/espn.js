@@ -11,8 +11,8 @@ export function cachedJson(data, seconds, swr = seconds * 5) {
   return Response.json(data, {
     headers: {
       "Cache-Control": value,
-      // Netlify's CDN reads this header first, so it follows the same rule
-      "Netlify-CDN-Cache-Control": value,
+      // "durable" lets all Netlify locations reuse one copy, instead of each running your function
+      "Netlify-CDN-Cache-Control": `${value}, durable`,
       "Netlify-Vary": "query",
     },
   });
